@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản trị Chất lượng - ĐH Hải Phòng (QMS)</title>
+    <!-- CSS global (thay thế Tailwind CDN) -->
+    <link rel="stylesheet" href="global.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 font-sans antialiased text-slate-800">
+
+    <!-- ================= MÀN HÌNH ĐĂNG NHẬP & QUÊN MẬT KHẨU ================= -->
+    <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-blue-950 via-indigo-900 to-slate-900 p-4 overflow-y-auto">
+        
+        <!-- FORM ĐĂNG NHẬP -->
+        <div id="loginCard" class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border border-slate-100 my-auto">
+    <div class="text-center mb-6">
+    <!-- Khung logo chuẩn -->
+    <div class="inline-flex w-16 h-16 bg-blue-600 rounded-2xl shadow-lg items-center justify-center mb-3 overflow-hidden">
+        <img src="logo.jpg" alt="Logo Đại học Hải Phòng" class="w-full h-full object-cover">
+    </div>
+    <!-- Hai dòng chữ tiêu đề trường -->
+    <h1 class="text-xl font-black text-slate-900 tracking-wide">ĐẠI HỌC HẢI PHÒNG</h1>
+    <p class="text-xs text-blue-600 font-semibold mt-1">Smart Quality Management System (QMS)</p>
+</div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Vai trò truy cập</label>
+                    <select id="loginRole" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50 text-sm font-medium">
+                        <option value="Admin">Admin (Quản trị hệ thống)</option>
+                        <option value="GiangVien" selected>Giảng viên / Khoa</option>
+                        <option value="SinhVien">Sinh viên</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Email định danh</label>
+                    <input type="email" id="loginEmail" autocomplete="off" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Mật khẩu</label>
+                    <input type="password" id="loginPassword" autocomplete="new-password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm">
+                </div>
+
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" id="loginCaptcha" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                        <span class="text-xs font-bold text-slate-700">Tôi không phải là người máy</span>
+                    </label>
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-blue-600"></i>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transition duration-200 text-sm">
+                    Đăng Nhập Hệ Thống
+                </button>
+
+                <div class="text-center pt-2">
+                    <button type="button" onclick="switchAuthView('forgot')" class="text-xs font-bold text-blue-600 hover:underline">
+                        Quên mật khẩu?
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- FORM QUÊN MẬT KHẨU -->
+        <div id="forgotCard" class="hidden bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border border-slate-100 my-auto">
+            <div class="text-center mb-6">
+                <div class="inline-flex p-3 bg-amber-500 text-white rounded-2xl shadow-lg mb-3">
+                    <i data-lucide="key-round" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-xl font-black text-slate-900 tracking-wide">KHÔI PHỤC MẬT KHẨU</h1>
+                <p class="text-xs text-slate-500 mt-1">Xác thực tài khoản và thiết lập mật khẩu mới bảo mật</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Email hoặc SĐT đăng ký</label>
+                    <input type="text" id="verifyAccountInput" placeholder="Nhập Email hoặc SĐT..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Mã xác thực OTP</label>
+                    <input type="text" id="otpInput" placeholder="Mã mẫu: 123456" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Mật khẩu mới</label>
+                    <input type="password" id="newPassword" oninput="checkPasswordStrength(this.value)" placeholder="Nhập mật khẩu mới" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none">
+                    <div class="mt-2 space-y-1">
+                        <span id="strengthText" class="text-[11px] font-bold text-slate-400">Độ mạnh: Chưa nhập</span>
+                        <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                            <div id="strengthBar" class="bg-slate-300 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Nhập lại mật khẩu mới</label>
+                    <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu mới" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none">
+                </div>
+                <button type="button" onclick="handleResetPassword()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg text-sm transition">
+                    Xác nhận đổi mật khẩu
+                </button>
+                <div class="text-center pt-1">
+                    <button type="button" onclick="switchAuthView('login')" class="text-xs font-bold text-slate-600 hover:underline">
+                        Quay lại đăng nhập
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GIAO DIỆN CHÍNH ================= -->
+    <div id="mainApp" class="hidden min-h-screen flex bg-slate-100">
+
+        <!-- SIDEBAR BÊN TRÁI -->
+        <aside class="w-64 bg-slate-900 text-white min-h-screen flex flex-col shrink-0 border-r border-slate-800 fixed left-0 top-0 bottom-0 z-50 overflow-y-auto">
+            <div class="p-5 border-b border-slate-800 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center text-white font-black text-xs shadow-md tracking-tighter border border-blue-400/30">
+                    HPUni
+                </div>
+                <div>
+                    <h1 class="font-black text-xs tracking-wide text-white leading-tight">ĐẠI HỌC HẢI PHÒNG</h1>
+                    <p class="text-[10px] text-blue-400 font-semibold mt-0.5">Smart QMS System</p>
+                </div>
+            </div>
+
+            <div class="p-3 space-y-6 flex-1">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">TỔNG QUAN</p>
+                    <button onclick="switchTab('dashboard')" id="btnTab-dashboard" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Tổng quan Dashboard</span>
+                    </button>
+                </div>
+
+                <div id="teacherMenuSection">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">NGHIỆP VỤ GIẢNG VIÊN</p>
+                    <div class="space-y-1">
+                        <button onclick="switchTab('evidence')" id="btnTab-evidence" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                            <span>Kho Minh Chứng & AI</span>
+                        </button>
+                        <button onclick="switchTab('gap')" id="btnTab-gap" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                            <span>Phân tích Gap Analysis</span>
+                        </button>
+                        <button onclick="switchTab('pdca')" id="btnTab-pdca" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            <i data-lucide="repeat" class="w-4 h-4"></i>
+                            <span>Kế hoạch Cải tiến (PDCA)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="surveyMenuSection">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">Ý KIẾN & KHẢO SÁT</p>
+                    <button onclick="switchTab('survey')" id="btnTab-survey" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        <span>Khảo sát chất lượng</span>
+                    </button>
+                </div>
+
+                <div id="adminSectionContainer" class="hidden">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2">QUẢN TRỊ HỆ THỐNG</p>
+                    <div class="space-y-1">
+                        <button onclick="switchTab('adminPanel')" id="btnTab-adminPanel" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-purple-400 hover:bg-slate-800 transition">
+                            <i data-lucide="users-cog" class="w-4 h-4"></i>
+                            <span>Quản lý Tài khoản</span>
+                        </button>
+                        <button onclick="switchTab('manageSurvey')" id="btnTab-manageSurvey" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-purple-400 hover:bg-slate-800 transition">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>Quản lý Khảo sát</span>
+                        </button>
+                        <button onclick="switchTab('auditReport')" id="btnTab-auditReport" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-purple-400 hover:bg-slate-800 transition">
+                            <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
+                            <span>Báo cáo Kiểm định</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- KHU VỰC NỘI DUNG CHÍNH -->
+        <div class="flex-1 ml-64 flex flex-col min-h-screen">
+            
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-40 shadow-sm">
+                <div>
+                    <h2 class="font-black text-lg text-slate-900">Hệ thống quản lý chất lượng (QMS)</h2>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Đảm bảo chất lượng & Kiểm định giáo dục AUN-QA</p>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs border border-blue-200">
+                            HPU
+                        </div>
+                        <span id="userBadge" class="text-xs font-bold text-slate-700"></span>
+                    </div>
+                    <button onclick="handleLogout()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow transition">
+                        Đăng xuất
+                    </button>
+                </div>
+            </header>
+
+            <main class="p-8 space-y-6 flex-1">
+                
+                <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="space-y-1.5">
+                        <h2 id="bannerTitle" class="text-xl font-black tracking-wide">Hệ thống Quản trị Chất lượng Giáo dục Đại học</h2>
+                        <p id="bannerDesc" class="text-xs text-blue-200 leading-relaxed">
+                            Trường Đại học Hải Phòng • Tự động hóa quản lý minh chứng, phân tích AI NLP và giám sát cải tiến chất lượng liên tục.
+                        </p>
+                    </div>
+                    <button id="bannerBtn" class="px-4 py-2.5 bg-white text-blue-900 text-xs font-bold rounded-xl shadow hover:bg-blue-50 transition shrink-0">
+                        + Thêm minh chứng
+                    </button>
+                </div>
+
+                <!-- TAB 1: DASHBOARD -->
+                <div id="tab-dashboard" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">Tổng minh chứng</p>
+                                <h3 id="statTotalEvidence" class="text-2xl font-black text-slate-800 mt-1">0</h3>
+                                <p class="text-[11px] text-blue-600 font-bold mt-1">Kho AUN-QA</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-2xl font-bold text-xs">MC</div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">Tỷ lệ đạt chuẩn</p>
+                                <h3 class="text-2xl font-black text-slate-800 mt-1">92.6%</h3>
+                                <p class="text-[11px] text-emerald-600 font-bold mt-1">Học kỳ hiện tại</p>
+                            </div>
+                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl font-bold text-xs">TL</div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">Tiêu chí cảnh báo</p>
+                                <h3 class="text-2xl font-black text-slate-800 mt-1">03</h3>
+                                <p class="text-[11px] text-amber-600 font-bold mt-1">Cần bổ sung MC</p>
+                            </div>
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-2xl font-bold text-xs">CB</div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">PDCA Hoạt động</p>
+                                <h3 class="text-2xl font-black text-slate-800 mt-1">05</h3>
+                                <p class="text-[11px] text-purple-600 font-bold mt-1">Đang cải tiến</p>
+                            </div>
+                            <div class="p-3 bg-purple-50 text-purple-600 rounded-2xl font-bold text-xs">PC</div>
+                        </div>
+                    </div>
+                    <!-- BƯỚC 7: CHUẨN ĐẦU RA (PLO/CLO) & NHẬT KÝ THAO TÁC -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">Theo dõi Chuẩn đầu ra (PLO / CLO)</h3>
+            <span class="text-[11px] font-bold text-blue-600">AUN-QA Alignment</span>
+        </div>
+        <div id="ploCloList" class="space-y-2.5 text-xs"></div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">Nhật ký Thao tác Hệ thống (Audit Log)</h3>
+            <button type="button" onclick="clearAuditLogs()" style="width: auto;" class="w-auto text-xs font-bold text-rose-600 hover:underline">Xóa nhật ký</button>
+        </div>
+        <div id="auditLogList" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
+    </div>
+</div>
+                </div>
+
+                
+
+<!-- TAB 2: KHO MINH CHỨNG & AI -->
+                <div id="tab-evidence" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 mb-4">Tải lên Minh chứng & Kích hoạt AI Phân loại</h3>
+                        <form onsubmit="handleUploadEvidence(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Mã Minh Chứng</label>
+                                    <input type="text" id="evCode" placeholder="VD: MC-01.01" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Tên tài liệu minh chứng</label>
+                                    <input type="text" id="evName" placeholder="VD: Quyết định thành lập..." required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+                                </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">File / Ảnh minh chứng đính kèm (tùy chọn)</label>
+                                <input type="file" id="evFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+                            </div>
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow transition">
+                                Tải lên & Chạy AI NLP Engine
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 mb-4">Danh sách Kho Minh Chứng & Nhãn AI</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-400 uppercase font-bold border-b border-slate-100">
+                                    <tr>
+                                        <th class="p-3">Mã MC</th>
+                                        <th class="p-3">Tên minh chứng</th>
+                                        <th class="p-3">AI Gợi ý Tiêu chí</th>
+                                        <th class="p-3">Độ tin cậy</th>
+                                        <th class="p-3">Trạng thái</th>
+                                        <th class="p-3">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="evidenceTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- CHÈN KHỐI NÀY VÀO NGAY DƯỚI BẢNG KHO MINH CHỨNG -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 hidden">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">Đánh giá & So sánh Mô hình NLP Phân loại Minh chứng</h3>
+                                <p id="nlpDatasetMeta" class="text-xs text-slate-500 mt-0.5">Đang tải dữ liệu thực nghiệm từ nlp_results.json...</p>
+                            </div>
+                            <button type="button" onclick="loadNLPResults(true)" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition shrink-0">
+                                Cập nhật kết quả NLP
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-400 uppercase font-bold border-b border-slate-100">
+                                    <tr>
+                                        <th class="p-3">Mô hình</th>
+                                        <th class="p-3">Accuracy (%)</th>
+                                        <th class="p-3">Precision (Macro)</th>
+                                        <th class="p-3">Recall (Macro)</th>
+                                        <th class="p-3">F1-Score (Macro)</th>
+                                        <th class="p-3">F1-Score (Weighted)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="nlpModelTableBody" class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td colspan="6" class="p-3 text-center text-slate-400">Chưa có dữ liệu đánh giá NLP</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: GAP ANALYSIS -->
+                <div id="tab-gap" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 mb-4">Biểu đồ Phân tích Khoảng cách (Gap Analysis)</h3>
+                        <div class="h-80">
+                            <canvas id="gapChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: KHẢO SÁT -->
+                <div id="tab-survey" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800">Phiếu Khảo sát Chất lượng Đào tạo (Chuẩn AUN-QA)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Ý kiến đóng góp giúp nhà trường nâng cao chất lượng giảng dạy.</p>
+                        </div>
+                        <div id="dynamicSurveyFormBox" class="mt-3"></div>
+                        <form onsubmit="handleSurveySubmit(event)" class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Mức độ hài lòng về nội dung chương trình học?</label>
+                                <select id="surveyQ1" class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 text-xs focus:outline-none">
+                                    <option value="Rất hài lòng">Rất hài lòng</option>
+                                    <option value="Hài lòng">Hài lòng</option>
+                                    <option value="Bình thường">Bình thường</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">2. Ý kiến đóng góp cải thiện chất lượng:</label>
+                                <textarea id="surveyComment" rows="3" placeholder="Nhập ý kiến..." class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 text-xs focus:outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition">
+                                Gửi Đánh Giá Khảo Sát
+                            </button>
+                        </form>
+                        <div>
+                            <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider mb-3">Lịch sử đợt khảo sát đã tham gia</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-100 text-slate-500 uppercase font-bold">
+                                        <tr>
+                                            <th class="p-2.5">Đợt khảo sát</th>
+                                            <th class="p-2.5">Thời gian gửi</th>
+                                            <th class="p-2.5">Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="surveyHistoryBody" class="divide-y divide-slate-100">
+                                        <tr>
+                                            <td class="p-2.5 font-medium text-slate-800">Đánh giá chất lượng học phần Học kỳ 1</td>
+                                            <td class="p-2.5 text-slate-500">20/10/2026</td>
+                                            <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full font-bold">Đã hoàn thành</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- THỐNG KÊ KẾT QUẢ KHẢO SÁT THEO CÂU HỎI -->
+<div class="pt-4 border-t border-slate-200 space-y-3">
+    <div class="flex items-center justify-between">
+        <h4 class="font-bold text-xs text-slate-700 uppercase tracking-wider">Tổng hợp thống kê kết quả khảo sát</h4>
+        <span id="surveyResponseCount" class="text-xs font-bold text-blue-600">0 lượt phản hồi</span>
+    </div>
+    <div id="surveyStatsContainer" class="space-y-2.5 text-xs"></div>
+</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: PDCA -->
+                <div id="tab-pdca" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 mb-4">Kế hoạch Cải tiến Chất lượng liên tục (PDCA)</h3>
+                        <form onsubmit="handleAddPDCA(event)" class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <select id="pdcaPhase" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+                <option value="Plan (Lập kế hoạch)">Plan (Lập kế hoạch)</option>
+                <option value="Do (Thực hiện)">Do (Thực hiện)</option>
+                <option value="Check (Kiểm tra)">Check (Kiểm tra)</option>
+                <option value="Act (Cải tiến)">Act (Cải tiến)</option>
+            </select>
+            <select id="pdcaCriterionId" class="px-3 py-2 rounded-lg border border-slate-200 bg-white"></select>
+            <input type="text" id="pdcaTitle" placeholder="Nội dung hành động cải tiến..." required class="px-3 py-2 rounded-lg border border-slate-200 bg-white lg:col-span-2">
+            <div class="flex gap-2">
+                <input type="text" id="pdcaOwner" placeholder="Người/đơn vị giao việc" class="w-1/2 px-3 py-2 rounded-lg border border-slate-200 bg-white">
+                <input type="text" id="pdcaDueDate" placeholder="Hạn (VD: 20/12/2026)" class="w-1/2 px-3 py-2 rounded-lg border border-slate-200 bg-white">
+            </div>
+            <button type="submit" style="width: auto;" class="w-auto shrink-0 px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg transition">
+                + Thêm kế hoạch PDCA
+            </button>
+        </form>
+                        <div class="space-y-3" id="pdcaList"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 6: ADMIN PANEL - QUẢN LÝ TÀI KHOẢN -->
+                <div id="tab-adminPanel" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-sm text-slate-800">Quản lý Tài khoản & Phân quyền Hệ thống</h3>
+                            <button onclick="openAddUserModal()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow transition">
+                                + Cấp tài khoản mới
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-400 uppercase font-bold border-b border-slate-100">
+                                    <tr>
+                                        <th class="p-3">Họ tên / Định danh</th>
+                                        <th class="p-3">Email</th>
+                                        <th class="p-3">Vai trò</th>
+                                        <th class="p-3">Trạng thái</th>
+                                        <th class="p-3">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUserTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 7: ADMIN PANEL - QUẢN LÝ KHẢO SÁT -->
+                <div id="tab-manageSurvey" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">Quản lý & Tạo đợt khảo sát mới</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Admin/Phòng ĐBCL thiết lập phiếu khảo sát để lấy ý kiến sinh viên và các bên liên quan.</p>
+                            </div>
+                            <button onclick="openSurveyModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition">
+                                + Tạo đợt khảo sát mới
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-400 uppercase font-bold border-b border-slate-100">
+                                    <tr>
+                                        <th class="p-3">Tên đợt khảo sát</th>
+                                        <th class="p-3">Đối tượng tham gia</th>
+                                        <th class="p-3">Thời hạn</th>
+                                        <th class="p-3">Trạng thái</th>
+                                        <th class="p-3">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="surveyManagementTable" class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="p-3 font-bold text-slate-800">Đánh giá chất lượng học phần & Giảng dạy HK1</td>
+                                        <td class="p-3 text-blue-600 font-semibold">Sinh viên toàn trường</td>
+                                        <td class="p-3 text-slate-500">30/11/2026</td>
+                                        <td class="p-3"><span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-bold">Đang mở</span></td>
+                                        <td class="p-3"><button onclick="this.closest('tr').remove()" class="text-rose-600 hover:underline font-bold">Đóng</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 8: ADMIN PANEL - BÁO CÁO KIỂM ĐỊNH -->
+<div id="tab-auditReport" class="hidden space-y-6">
+    <!-- TỰ ĐÁNH GIÁ & XUẤT BÁO CÁO (BƯỚC 5) -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h3 class="font-bold text-sm text-slate-800">Tự đánh giá Chất lượng theo Tiêu chí & Xuất Báo cáo</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Ghi nhận điểm tự đánh giá, điểm mạnh, điểm tồn tại và xuất báo cáo tổng hợp phục vụ kiểm định.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportQMSReport('txt')" style="width: auto;" class="w-auto px-3.5 py-2 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold rounded-xl transition">
+                    Xuất báo cáo (.TXT)
+                </button>
+                <button type="button" onclick="exportQMSReport('json')" style="width: auto;" class="w-auto px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                    Xuất dữ liệu (.JSON)
+                </button>
+                <button type="button" onclick="window.print()" style="width: auto;" class="w-auto px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition">
+                    In / Lưu PDF
+                </button>
+            </div>
+        </div>
+
+        <form onsubmit="handleSaveSelfAssessment(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <select id="saCriterionId" class="px-3 py-2 rounded-lg border border-slate-200 bg-white sm:col-span-2"></select>
+            <input type="number" id="saScore" min="0" max="100" placeholder="Điểm tự đánh giá (0-100)" required class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+            <button type="submit" style="width: auto;" class="w-auto px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg transition">
+                Lưu tự đánh giá
+            </button>
+            <input type="text" id="saStrength" placeholder="Điểm mạnh nổi bật..." class="px-3 py-2 rounded-lg border border-slate-200 bg-white sm:col-span-2">
+            <input type="text" id="saWeakness" placeholder="Điểm cần khắc phục / cải tiến..." class="px-3 py-2 rounded-lg border border-slate-200 bg-white sm:col-span-2">
+        </form>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-400 uppercase font-bold border-b border-slate-100">
+                    <tr>
+                        <th class="p-3">Tiêu chí</th>
+                        <th class="p-3">Điểm tự đánh giá</th>
+                        <th class="p-3">Mức đáp ứng / Gap</th>
+                        <th class="p-3">Điểm mạnh</th>
+                        <th class="p-3">Điểm cần cải thiện</th>
+                    </tr>
+                </thead>
+                <tbody id="selfAssessmentTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TỔNG HỢP TIẾN ĐỘ KIỂM ĐỊNH THEO KHOA/VIỆN -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div>
+            <h3 class="font-bold text-sm text-slate-800">Báo cáo Tổng hợp Tiến độ Kiểm định AUN-QA Toàn trường</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Thống kê mức độ hoàn thành minh chứng và tiêu chuẩn của các Khoa/Viện trực thuộc.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <span class="text-xs font-bold text-slate-400 uppercase">Khoa Công nghệ Thông tin</span>
+                <h4 class="text-lg font-black text-blue-600 mt-1">95.4% Đạt chuẩn</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Đã hoàn thành 8/8 tiêu chuẩn</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <span class="text-xs font-bold text-slate-400 uppercase">Khoa Kinh tế &amp; Quản trị</span>
+                <h4 class="text-lg font-black text-amber-600 mt-1">88.2% Đạt chuẩn</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Đang thiếu 2 minh chứng</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <span class="text-xs font-bold text-slate-400 uppercase">Khoa Ngoại ngữ</span>
+                <h4 class="text-lg font-black text-emerald-600 mt-1">92.0% Đạt chuẩn</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Đã hoàn thành 7/8 tiêu chuẩn</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL CẤP TÀI KHOẢN MỚI -->
+    <div id="addUserModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-black text-slate-800 text-base">Cấp tài khoản mới</h3>
+                <button onclick="closeAddUserModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+            <form onsubmit="handleAddNewUser(event)" class="space-y-3">
+                <div><label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Họ và tên</label><input type="text" id="newUserName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Mã số định danh</label><input type="text" id="newUserCode" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Email</label><input type="email" id="newUserEmail" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Mật khẩu</label><input type="text" id="newUserPass" value="Hpu@123456" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Vai trò</label><select id="newUserRole" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50"><option value="GiangVien">Giảng viên</option><option value="SinhVien">Sinh viên</option><option value="Admin">Admin</option></select></div>
+<div id="studentExtraFields" class="hidden space-y-3 mt-3">
+    <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">LỚP</label>
+        <input type="text" id="newUserClass" placeholder="VD: CNTT2201" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+    </div>
+    <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">KHOA</label>
+        <select id="newUserFacultyStudent" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+            <option value="">-- Chọn Khoa --</option>
+            <option value="Khoa Công nghệ thông tin">Khoa Công nghệ thông tin</option>
+            <option value="Khoa Kinh tế & Quản trị kinh doanh">Khoa Kinh tế &amp; Quản trị kinh doanh</option>
+            <option value="Khoa Ngoại ngữ">Khoa Ngoại ngữ</option>
+            <option value="Khoa Kỹ thuật công trình">Khoa Kỹ thuật công trình</option>
+            <option value="Khoa Sư phạm">Khoa Sư phạm</option>
+        </select>
+    </div>
+</div>
+
+<div id="lecturerExtraFields" class="hidden space-y-3 mt-3">
+    <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">CHỨC VỤ GIẢNG VIÊN</label>
+        <select id="newUserPosition" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+            <option value="">-- Chọn Chức vụ --</option>
+            <option value="Giảng viên">Giảng viên</option>
+            <option value="ThS. Giảng viên">ThS. Giảng viên</option>
+            <option value="TS. Giảng viên">TS. Giảng viên</option>
+            <option value="PGS.TS. Giảng viên">PGS.TS. Giảng viên</option>
+            <option value="Trưởng bộ môn">Trưởng bộ môn</option>
+            <option value="Phó Trưởng khoa">Phó Trưởng khoa</option>
+            <option value="Trưởng khoa">Trưởng khoa</option>
+        </select>
+    </div>
+    <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">KHOA</label>
+        <select id="newUserFacultyLecturer" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none">
+            <option value="">-- Chọn Khoa --</option>
+            <option value="Khoa Công nghệ thông tin">Khoa Công nghệ thông tin</option>
+            <option value="Khoa Kinh tế & Quản trị kinh doanh">Khoa Kinh tế &amp; Quản trị kinh doanh</option>
+            <option value="Khoa Ngoại ngữ">Khoa Ngoại ngữ</option>
+            <option value="Khoa Kỹ thuật công trình">Khoa Kỹ thuật công trình</option>
+            <option value="Khoa Sư phạm">Khoa Sư phạm</option>
+        </select>
+    </div>
+</div>
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeAddUserModal()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Hủy</button>
+                    <button type="submit" class="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl shadow">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TẠO ĐỢT KHẢO SÁT MỚI -->
+<div id="addSurveyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl p-6 border border-slate-100 space-y-4 my-8">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+            <h3 class="font-black text-slate-800 text-base">Tạo đợt khảo sát chất lượng mới</h3>
+            <button type="button" onclick="closeSurveyModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+        </div>
+        
+        <form id="createSurveyForm" onsubmit="handleCreateSurvey(event)" class="space-y-4">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tên đợt khảo sát</label>
+                <input type="text" id="surveyTitleInput" placeholder="VD: Khảo sát chất lượng học phần HK1 2026" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Đối tượng tham gia</label>
+                    <select id="surveyTargetInput" onchange="toggleSurveyScopeFields()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:outline-none">
+                        <option value="Sinh viên toàn trường">Sinh viên toàn trường</option>
+                        <option value="Sinh viên theo Khoa">Sinh viên theo Khoa</option>
+                        <option value="Sinh viên theo Lớp">Sinh viên theo Lớp</option>
+                        <option value="Giảng viên các Khoa">Giảng viên các Khoa</option>
+                        <option value="Cựu sinh viên / Doanh nghiệp">Cựu sinh viên / Doanh nghiệp</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Thời hạn kết thúc</label>
+                    <input type="date" id="surveyDateInput" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Lọc chi tiết theo Khoa / Lớp / Chỉ tiêu phiếu -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div id="surveyScopeDetailBox" class="hidden">
+                    <label id="surveyScopeDetailLabel" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Khoa / Lớp áp dụng</label>
+                    <select id="surveyFacultyScope" class="hidden w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:outline-none">
+                        <option value="Khoa Công nghệ thông tin">Khoa Công nghệ thông tin</option>
+                        <option value="Khoa Kinh tế &amp; Quản trị kinh doanh">Khoa Kinh tế &amp; Quản trị kinh doanh</option>
+                        <option value="Khoa Ngoại ngữ">Khoa Ngoại ngữ</option>
+                        <option value="Khoa Kỹ thuật công trình">Khoa Kỹ thuật công trình</option>
+                        <option value="Khoa Sư phạm">Khoa Sư phạm</option>
+                    </select>
+                    <input type="text" id="surveyClassScope" placeholder="VD: CNTT2201" class="hidden w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Chỉ tiêu phản hồi dự kiến</label>
+                    <input type="number" id="surveyTargetCountInput" min="1" value="50" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- CẤU HÌNH NỘI DUNG CÂU HỎI & MẪU AUN-QA -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <label class="text-[11px] font-bold text-slate-600 uppercase">Bộ câu hỏi đánh giá (Tiêu chuẩn AUN-QA)</label>
+                    <div class="flex items-center gap-2">
+                        <select id="surveyTemplateSelect" onchange="applySurveyTemplate(this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-700">
+                            <option value="">-- Chọn mẫu AUN-QA --</option>
+                            <option value="course_student">Mẫu: Học phần &amp; Giảng dạy (Likert 1-5)</option>
+                            <option value="lecturer_support">Mẫu: Giảng viên &amp; Cơ sở vật chất</option>
+                            <option value="alumni_employer">Mẫu: Cựu SV &amp; Doanh nghiệp</option>
+                        </select>
+                        <button type="button" onclick="addQuestionField()" class="text-blue-600 hover:underline text-[11px] font-bold">+ Thêm câu hỏi tùy chỉnh</button>
+                    </div>
+                </div>
+                
+                <div id="surveyQuestionsContainer" class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2 max-h-48 overflow-y-auto">
+                    <div class="flex items-center justify-between text-xs bg-white p-2 rounded border border-slate-100" data-q-type="likert5">
+                        <span class="font-bold text-slate-700">1. Mức độ hài lòng về nội dung chương trình học?</span>
+                        <span class="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-semibold">Likert 1–5</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs bg-white p-2 rounded border border-slate-100" data-q-type="text">
+                        <span class="font-bold text-slate-700">2. Ý kiến đóng góp cải thiện chất lượng giảng dạy?</span>
+                        <span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-semibold">Tự luận</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeSurveyModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">Phát hành khảo sát</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Script JS -->
+    <script src="script.js"></script>
+    <!-- Hiển thị icon Lucide -->
+    <script>
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    </script>
+    <script src="qms-quality-analytics.js"></script>
+</body>
+</html>

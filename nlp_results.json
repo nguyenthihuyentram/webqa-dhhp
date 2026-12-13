@@ -1,0 +1,47 @@
+{
+  "total_samples": 120,
+  "test_samples": 30,
+  "model_comparison": [
+    {
+      "model": "TF-IDF + Logistic Regression (Baseline)",
+      "accuracy": 100.0,
+      "precision_macro": 100.0,
+      "recall_macro": 100.0,
+      "f1_macro": 100.0,
+      "f1_weighted": 100.0
+    },
+    {
+      "model": "TF-IDF + LinearSVC",
+      "accuracy": 100.0,
+      "precision_macro": 100.0,
+      "recall_macro": 100.0,
+      "f1_macro": 100.0,
+      "f1_weighted": 100.0
+    },
+    {
+      "model": "TF-IDF + MultinomialNB",
+      "accuracy": 100.0,
+      "precision_macro": 100.0,
+      "recall_macro": 100.0,
+      "f1_macro": 100.0,
+      "f1_weighted": 100.0
+    }
+  ],
+  "sample_predictions": [
+    {
+      "input_text": "Đề cương chi tiết học phần lập trình hướng đối tượng và chuẩn đầu ra CLO",
+      "predicted_criterion": "TC-02",
+      "confidence": "30.5%"
+    },
+    {
+      "input_text": "Kế hoạch khắc phục điểm yếu sau đánh giá ngoài và theo dõi tiến độ cải tiến",
+      "predicted_criterion": "TC-06",
+      "confidence": "45.5%"
+    },
+    {
+      "input_text": "Báo cáo khảo sát mức độ hài lòng của sinh viên về thư viện và phòng máy",
+      "predicted_criterion": "TC-05",
+      "confidence": "51.4%"
+    }
+  ]
+}
